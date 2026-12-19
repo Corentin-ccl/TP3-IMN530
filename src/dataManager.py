@@ -1,3 +1,4 @@
+import sys
 import nibabel as nib
 import numpy as np
 import matplotlib.pyplot as plt
@@ -63,6 +64,19 @@ def plot_preprocessing_steps(files, voxel, out_png):
     plt.tight_layout()
     plt.savefig(out_png, dpi=150)
     plt.close()
+
+def load_affine(path_data):
+    return nib.load(path_data).affine
+
+def save_nii(volume, affine, out_file):
+    nib.save(nib.Nifti1Image(volume, affine), out_file)
+
+def save_region_table(regions, out_file):
+    header = "label n_voxels volume_mm3 r_max r_mean peak_i peak_j peak_k peak_x peak_y peak_z"
+    fmt = ["%d", "%d", "%.0f", "%.3f", "%.3f", "%d", "%d", "%d", "%.1f", "%.1f", "%.1f"]
+    np.savetxt(out_file, regions, fmt=fmt, header=header)
+    print(header)
+    np.savetxt(sys.stdout, regions, fmt=fmt)
 
 def save_outputs(img, corr_map, mask_vol, labeled, out_2d, out_mask):
     nib.save(nib.Nifti1Image(mask_vol, img.affine, img.header), out_mask)
