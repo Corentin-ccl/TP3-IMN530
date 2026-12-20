@@ -40,6 +40,11 @@ def register_to_t1(mean_file, t1_file, out_file, matrix_file):
               "-1Dmatrix_save", matrix_file, "-prefix", out_file])
 
 
+def apply_registration(in_file, matrix_file, master_file, out_file):
+    run_afni(["3dAllineate", "-overwrite", "-1Dmatrix_apply", matrix_file, "-master", master_file,
+              "-final", "NN", "-input", in_file, "-prefix", out_file])
+
+
 def spatial_smoothing(in_file, mask_file, out_file, fwhm):
     run_afni(["3dBlurInMask", "-overwrite", "-input", in_file, "-mask", mask_file,
               "-FWHM", fwhm, "-prefix", out_file])
@@ -50,10 +55,9 @@ def temporal_filtering(in_file, mask_file, out_file, highpass, lowpass):
               "-polort", 2, "-passband", highpass, lowpass, "-prefix", out_file])
 
 
-def preprocess_fmri(fmri_file, t1_file, out_dir, n_remove, tpattern, fwhm, highpass, lowpass):
+def output_files(fmri_file, out_dir):
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    files = {
+    return {
         "raw": Path(fmri_file),
         "trimmed": out / "1_trimmed.nii.gz",
         "tshift": out / "2_tshift.nii.gz",
@@ -67,6 +71,10 @@ def preprocess_fmri(fmri_file, t1_file, out_dir, n_remove, tpattern, fwhm, highp
         "filtered": out / "7_filtered.nii.gz",
     }
 
+
+def preprocess_fmri(fmri_file, t1_file, out_dir, n_remove, tpattern, fwhm, highpass, lowpass):
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    files = output_files(fmri_file, out_dir)
     remove_first_volumes(files["raw"], files["trimmed"], n_remove)
     slice_timing_correction(files["trimmed"], files["tshift"], tpattern)
     compute_brain_mask(files["tshift"], files["mask"])
