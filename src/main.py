@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 from src.dataManager import (load_data, load_affine, plot_overlay, plot_preprocessing_steps,
-                             save_nii, save_region_table)
+                             save_nii, save_region_table, plot_projections, save_region_masks)
 from src.prepropess import preprocess_fmri, output_files, normalize_timeseries, apply_registration
 from src.segmentation import compute_correlation, correlation_pvalue, segment_activations, describe_regions
 
@@ -57,11 +57,17 @@ def run_segmentation(args, files, out):
     return corr_map, labeled
 
 
+def run_figures(args, files, out):
+    plot_projections(out / args.out_corr, out / args.out_labels, files["mask"], args.threshold, out / args.out_2d)
+    save_region_masks(out / args.out_labels_t1, out)
+
+
 def main():
     args = parse_args()
     out = Path(args.out_dir)
     files = output_files(args.fmri, out) if args.skip_preprocess else run_preprocessing(args, out)
     run_segmentation(args, files, out)
+    run_figures(args, files, out)
 
 
 if __name__ == "__main__":
