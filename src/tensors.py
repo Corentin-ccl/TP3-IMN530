@@ -9,7 +9,10 @@ def load_irmd(irmd_path, gradient_path):
 
     b_vectors = grad[:, :3].astype(np.float64)
     b_values = grad[:, 3].astype(np.float64)
-    return data, img.affine, b_vectors, b_values
+
+    voxel_sizes = img.header.get_zooms()[:3]
+
+    return data, img.affine, b_vectors, b_values, voxel_sizes
 
 
 def build_M(b_vectors):
